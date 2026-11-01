@@ -281,7 +281,7 @@ open class TextNode: Node {
     var attributeDictionary = super.getAttributedStringAttributes(theme: theme)
 
     // TODO: Remove this once codeHighlight node is implemented
-    if let parent, let _ = getNodeByKey(key: parent) as? CodeNode {
+    if let parent, getNodeByKey(key: parent) as? CodeNode != nil {
       format = TextFormat()
     }
 
@@ -628,7 +628,7 @@ open class TextNode: Node {
   public func toggleDirectionless() throws -> TextNode {
     try errorOnReadOnly()
     let node = try getWritable() as TextNode
-    node.detail.isDirectionless = !node.detail.isDirectionless
+    node.detail.isDirectionless.toggle()
     return getLatest()
   }
 
@@ -727,12 +727,10 @@ public extension NSAttributedString.Key {
 
 extension TextNode {
   internal static var inlineCodeBackgroundDrawing: CustomDrawingHandler {
-    get {
-      return { attributeKey, attributeValue, layoutManager, attributeRunCharacterRange, granularityExpandedCharacterRange, glyphRange, rect, firstLineFragment in
-        guard let attributeValue = attributeValue as? UIColor else { return }
-        attributeValue.setFill()
-        UIRectFill(rect)
-      }
+    return { attributeKey, attributeValue, layoutManager, attributeRunCharacterRange, granularityExpandedCharacterRange, glyphRange, rect, firstLineFragment in
+      guard let attributeValue = attributeValue as? UIColor else { return }
+      attributeValue.setFill()
+      UIRectFill(rect)
     }
   }
 }

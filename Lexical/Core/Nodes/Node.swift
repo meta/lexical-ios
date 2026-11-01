@@ -72,9 +72,7 @@ open class Node: Codable {
   }
 
   public var type: NodeType {
-    get {
-      Self.getType()
-    }
+    Self.getType()
   }
 
   /// Provides the **preamble** part of the node's content. Typically the preamble is used for control characters to represent embedded objects (see ``DecoratorNode``).
@@ -266,7 +264,7 @@ open class Node: Codable {
     }
 
     let bSet = Set(b)
-    for (index, _) in a.enumerated() {
+    for index in 0..<a.count {
       let ancestor = a[index]
       if bSet.contains(ancestor) {
         return ancestor

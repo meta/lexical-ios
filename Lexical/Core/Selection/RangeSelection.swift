@@ -166,7 +166,7 @@ public final class RangeSelection: BaseSelection {
     } else {
       var nodes = [Node]()
       let length = parts.count
-      for (index, _) in parts.enumerated() {
+      for index in parts.indices {
         let part = parts[index]
         if !part.isEmpty {
           nodes.append(createTextNode(text: part))

@@ -225,7 +225,7 @@ public func insertGeneratedNodes(editor: Editor, nodes: [Node], selection: Range
 func basicInsertStrategy(nodes: [Node], selection: RangeSelection) throws {
   var topLevelBlocks = [Node]()
   var currentBlock: ElementNode?
-  for (index, _) in nodes.enumerated() {
+  for index in 0..<nodes.count {
     let node = nodes[index]
     if ((node as? ElementNode)?.isInline() ?? false) || isTextNode(node) || isLineBreakNode(node) {
       if let currentBlock {
