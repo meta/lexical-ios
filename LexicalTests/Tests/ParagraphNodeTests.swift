@@ -6,9 +6,12 @@
  */
 
 @testable import Lexical
-import XCTest
+import Testing
 
-final class ParagraphNodeTests: XCTestCase {
+@MainActor
+@Suite
+struct ParagraphNodeTests {
+  @Test
   func testinsertNewAfter() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
@@ -17,7 +20,7 @@ final class ParagraphNodeTests: XCTestCase {
       guard let editorState = getActiveEditorState(),
         let rootNode = editorState.getRootNode()
       else {
-        XCTFail("should have editor state")
+        Issue.record("should have editor state")
         return
       }
 
@@ -27,26 +30,26 @@ final class ParagraphNodeTests: XCTestCase {
 
     try editor.update {
       guard let editorState = getActiveEditorState() else {
-        XCTFail("should have editor state")
+        Issue.record("should have editor state")
         return
       }
 
       guard let paragraphNode = getNodeByKey(key: "0") as? ParagraphNode else {
-        XCTFail("Paragraph node not found")
+        Issue.record("Paragraph node not found")
         return
       }
 
       guard let selection = editorState.selection as? RangeSelection else {
-        XCTFail("Expected range selection")
+        Issue.record("Expected range selection")
         return
       }
 
       let newNode = try paragraphNode.insertNewAfter(selection: selection)
-      XCTAssertNotNil(newNode)
-      XCTAssertEqual(newNode?.parent, paragraphNode.parent)
-      XCTAssertEqual(newNode?.type, paragraphNode.type)
-      XCTAssertNotEqual(newNode?.key, paragraphNode.key)
-      XCTAssertEqual(newNode, paragraphNode.getNextSibling())
+      #expect(newNode != nil)
+      #expect(newNode?.parent == paragraphNode.parent)
+      #expect(newNode?.type == paragraphNode.type)
+      #expect(newNode?.key != paragraphNode.key)
+      #expect(newNode == paragraphNode.getNextSibling())
     }
   }
 }
