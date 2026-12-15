@@ -32,7 +32,6 @@ belongs on ``TextNode``; native views belong on ``DecoratorNode``.
 ### Inserting and removing children
 
 - ``append(_:)``
-- ``clear()``
 - ``insertNewAfter(selection:)``
 
 ### Selection
@@ -53,11 +52,6 @@ belongs on ``TextNode``; native views belong on ``DecoratorNode``.
 - ``canBeEmpty()``
 - ``canInsertTextBefore()``
 - ``canInsertTextAfter()``
-- ``canInsertTab()``
-- ``canInsertAfter(node:)``
-- ``canReplaceWith(replacement:)``
-- ``canExtractContents()``
-- ``canSelectionRemove()``
 - ``canMergeWith(node:)``
 - ``collapseAtStart(selection:)``
 - ``excludeFromCopy(destination:)``
