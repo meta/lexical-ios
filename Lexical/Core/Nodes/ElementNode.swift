@@ -201,9 +201,10 @@ open class ElementNode: Node {
     }
   }
 
-  /// A descendant resolved from `index` in the flattened child walk.
+  /// The direct child at `index`, or its first descendant when it is a nonempty element.
   ///
-  /// Out-of-range indexes fall back to the last descendant of the last child.
+  /// An index at or beyond the child count returns the last child or its last
+  /// descendant. An empty element returns `nil`. The index must be nonnegative.
   public func getDescendantByIndex(index: Int) -> Node? {
     let children = getChildren()
 
