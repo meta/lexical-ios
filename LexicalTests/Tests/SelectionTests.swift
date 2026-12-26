@@ -5,37 +5,37 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import Foundation
 @testable import Lexical
-import XCTest
+import Testing
 
-final class SelectionTests: XCTestCase {
+@MainActor
+@Suite
+struct SelectionTests {
 
   var view: LexicalView?
   var editor: Editor {
     guard let editor = view?.editor else {
-      XCTFail("Editor unexpectedly nil")
+      Issue.record("Editor unexpectedly nil")
       fatalError()
     }
     return editor
   }
 
-  override func setUp() {
+  init() {
     view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
-  }
-
-  override func tearDown() {
-    view = nil
   }
 
   func getSelectionAssumingRangeSelection() -> RangeSelection {
     let selection = try? getSelection()
     guard let selection = selection as? RangeSelection else {
-      XCTFail("expected range selection, got \(String(describing: selection))")
+      Issue.record("expected range selection, got \(String(describing: selection))")
       fatalError()
     }
     return selection
   }
 
+  @Test
   func testCloneSelection() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
@@ -56,14 +56,15 @@ final class SelectionTests: XCTestCase {
       let selection = RangeSelection(anchor: startPoint, focus: endPoint, format: TextFormat())
 
       guard let clonedNode = selection.clone() as? RangeSelection else {
-        XCTFail("need cloned node")
+        Issue.record("need cloned node")
         return
       }
 
-      XCTAssertTrue(textNode.key == clonedNode.anchor.key, "Cloned object should have same key as TextNode")
+      #expect(textNode.key == clonedNode.anchor.key, "Cloned object should have same key as TextNode")
     }
   }
 
+  @Test
   func testSetTextNodeRange() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
@@ -88,19 +89,20 @@ final class SelectionTests: XCTestCase {
         anchorOffset: 1,
         focusNode: textNode2,
         focusOffset: 3)
-      XCTAssertTrue(selection.anchor.offset == 1)
-      XCTAssertTrue(selection.focus.offset == 3)
+      #expect(selection.anchor.offset == 1)
+      #expect(selection.focus.offset == 3)
 
       selection.setTextNodeRange(
         anchorNode: textNode,
         anchorOffset: 2,
         focusNode: textNode2,
         focusOffset: 5)
-      XCTAssertTrue(selection.anchor.offset == 2)
-      XCTAssertTrue(selection.focus.offset == 5)
+      #expect(selection.anchor.offset == 2)
+      #expect(selection.focus.offset == 5)
     }
   }
 
+  @Test
   func testIsBackward() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
@@ -119,25 +121,26 @@ final class SelectionTests: XCTestCase {
       let startPoint = createPoint(key: textNode.key, offset: 0, type: .text)
       let endPoint = createPoint(key: textNode2.key, offset: 0, type: .text)
       let selection = RangeSelection(anchor: startPoint, focus: endPoint, format: TextFormat())
-      XCTAssert(try selection.isBackward() == false)
+      #expect(try selection.isBackward() == false)
 
       let startPoint1 = createPoint(key: textNode.key, offset: 1, type: .text)
       let endPoint1 = createPoint(key: paragraphNode.key, offset: 0, type: .element)
       let selection1 = RangeSelection(anchor: startPoint1, focus: endPoint1, format: TextFormat())
-      XCTAssert(try selection1.isBackward() == true)
+      #expect(try selection1.isBackward() == true)
 
       let startPoint2 = createPoint(key: textNode2.key, offset: 0, type: .text)
       let endPoint2 = createPoint(key: paragraphNode.key, offset: 1, type: .element)
       let selection2 = RangeSelection(anchor: startPoint2, focus: endPoint2, format: TextFormat())
-      XCTAssert(try selection2.isBackward() == false)
+      #expect(try selection2.isBackward() == false)
 
       let startPoint3 = createPoint(key: textNode2.key, offset: 1, type: .text)
       let endPoint3 = createPoint(key: textNode.key, offset: 1, type: .text)
       let selection3 = RangeSelection(anchor: startPoint3, focus: endPoint3, format: TextFormat())
-      XCTAssert(try selection3.isBackward() == true)
+      #expect(try selection3.isBackward() == true)
     }
   }
 
+  @Test
   func testIsCollapsed() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
@@ -156,15 +159,16 @@ final class SelectionTests: XCTestCase {
       let startPoint = createPoint(key: textNode.key, offset: 0, type: .text)
       let endPoint = createPoint(key: textNode2.key, offset: 0, type: .text)
       let selection = RangeSelection(anchor: startPoint, focus: endPoint, format: TextFormat())
-      XCTAssert(selection.isCollapsed() == false)
+      #expect(selection.isCollapsed() == false)
 
       let startPoint1 = createPoint(key: textNode.key, offset: 0, type: .text)
       let endPoint1 = createPoint(key: textNode.key, offset: 0, type: .text)
       let selection1 = RangeSelection(anchor: startPoint1, focus: endPoint1, format: TextFormat())
-      XCTAssert(selection1.isCollapsed() == true)
+      #expect(selection1.isCollapsed() == true)
     }
   }
 
+  @Test
   func testInsertText() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
@@ -174,7 +178,7 @@ final class SelectionTests: XCTestCase {
       try textNode.setText("hello ")
 
       guard let paragraphNode = getRoot()?.getFirstChild() as? ParagraphNode else {
-        XCTFail("Expected paragraph node")
+        Issue.record("Expected paragraph node")
         return
       }
       try paragraphNode.append([textNode])
@@ -186,18 +190,19 @@ final class SelectionTests: XCTestCase {
       let selection = RangeSelection(anchor: startPoint, focus: endPoint, format: TextFormat())
       try selection.insertText("Test")
 
-      XCTAssertEqual(textNode.getTextPart(), "hello Test")
+      #expect(textNode.getTextPart() == "hello Test")
     }
   }
 
+  @Test
   func testInsertTextWithinBoldParagraph() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
 
-    XCTAssertEqual(view.textView.text, "")
+    #expect(view.textView.text == "")
     view.textView.selectedRange = NSRange(location: 0, length: 0)
     view.textView.insertText("1")
-    XCTAssertEqual(view.textView.text, "1")
+    #expect(view.textView.text == "1")
 
     try editor.update {
       guard let editorState = getActiveEditorState(), let rootNode = editorState.getRootNode() else {
@@ -218,7 +223,7 @@ final class SelectionTests: XCTestCase {
     }
     view.textView.selectedRange = NSRange(location: 17, length: 0)
     view.textView.insertText("T")
-    XCTAssertEqual(view.textView.text, "1\nHello World! WeTlcome to Lexical iOS!")
+    #expect(view.textView.text == "1\nHello World! WeTlcome to Lexical iOS!")
   }
 
   // TODO: @amyworrall I'm disabling these two tests for now -- I broke something when fixing the autocomplete support.
@@ -303,6 +308,7 @@ final class SelectionTests: XCTestCase {
   //    }
   //  }
 
+  @Test
   func testGetNodes() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
@@ -323,11 +329,12 @@ final class SelectionTests: XCTestCase {
       let selection = RangeSelection(anchor: startPoint, focus: endPoint, format: TextFormat())
       let selectedNodes = try selection.getNodes()
 
-      XCTAssert(selectedNodes.count == 1)
-      XCTAssert(selectedNodes[0].key == textNode.key)
+      #expect(selectedNodes.count == 1)
+      #expect(selectedNodes[0].key == textNode.key)
     }
   }
 
+  @Test
   func testApplyNativeSelection() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
@@ -341,48 +348,49 @@ final class SelectionTests: XCTestCase {
     try editor.update {
       try getSelectionAssumingRangeSelection().applyNativeSelection(nativeSelection)
       let newSelection = getSelectionAssumingRangeSelection()
-      XCTAssertEqual(newSelection.anchor.key, "1")
-      XCTAssertEqual(newSelection.focus.key, "2")
-      XCTAssertEqual(newSelection.anchor.offset, 0)
-      XCTAssertEqual(newSelection.focus.offset, 2)
-      XCTAssertEqual(newSelection.anchor.type, SelectionType.text)
-      XCTAssertEqual(newSelection.focus.type, SelectionType.text)
+      #expect(newSelection.anchor.key == "1")
+      #expect(newSelection.focus.key == "2")
+      #expect(newSelection.anchor.offset == 0)
+      #expect(newSelection.focus.offset == 2)
+      #expect(newSelection.anchor.type == SelectionType.text)
+      #expect(newSelection.focus.type == SelectionType.text)
 
       nativeSelection = NativeSelection(range: NSRange(location: 3, length: 0), affinity: .forward)
 
       try getSelectionAssumingRangeSelection().applyNativeSelection(nativeSelection)
       let newSelection2 = getSelectionAssumingRangeSelection()
-      XCTAssertEqual(newSelection2.anchor.key, "1")
-      XCTAssertEqual(newSelection2.focus.key, "1")
-      XCTAssertEqual(newSelection2.anchor.offset, 3)
-      XCTAssertEqual(newSelection2.focus.offset, 3)
-      XCTAssertEqual(newSelection2.anchor.type, SelectionType.text)
-      XCTAssertEqual(newSelection2.focus.type, SelectionType.text)
+      #expect(newSelection2.anchor.key == "1")
+      #expect(newSelection2.focus.key == "1")
+      #expect(newSelection2.anchor.offset == 3)
+      #expect(newSelection2.focus.offset == 3)
+      #expect(newSelection2.anchor.type == SelectionType.text)
+      #expect(newSelection2.focus.type == SelectionType.text)
 
       nativeSelection = NativeSelection(range: NSRange(location: 5, length: 2), affinity: .forward)
 
       try getSelectionAssumingRangeSelection().applyNativeSelection(nativeSelection)
       let newSelection3 = getSelectionAssumingRangeSelection()
-      XCTAssertEqual(newSelection3.anchor.key, "1")
-      XCTAssertEqual(newSelection3.focus.key, "2")
-      XCTAssertEqual(newSelection3.anchor.offset, 5)
-      XCTAssertEqual(newSelection3.focus.offset, 1)
-      XCTAssertEqual(newSelection3.anchor.type, SelectionType.text)
-      XCTAssertEqual(newSelection3.focus.type, SelectionType.text)
+      #expect(newSelection3.anchor.key == "1")
+      #expect(newSelection3.focus.key == "2")
+      #expect(newSelection3.anchor.offset == 5)
+      #expect(newSelection3.focus.offset == 1)
+      #expect(newSelection3.anchor.type == SelectionType.text)
+      #expect(newSelection3.focus.type == SelectionType.text)
 
       nativeSelection = NativeSelection(range: NSRange(location: 4, length: 6), affinity: .forward)
 
       try getSelectionAssumingRangeSelection().applyNativeSelection(nativeSelection)
       let newSelection4 = getSelectionAssumingRangeSelection()
-      XCTAssertEqual(newSelection4.anchor.key, "1")
-      XCTAssertEqual(newSelection4.focus.key, "2")
-      XCTAssertEqual(newSelection4.anchor.offset, 4)
-      XCTAssertEqual(newSelection4.focus.offset, 4)
-      XCTAssertEqual(newSelection4.anchor.type, SelectionType.text)
-      XCTAssertEqual(newSelection4.focus.type, SelectionType.text)
+      #expect(newSelection4.anchor.key == "1")
+      #expect(newSelection4.focus.key == "2")
+      #expect(newSelection4.anchor.offset == 4)
+      #expect(newSelection4.focus.offset == 4)
+      #expect(newSelection4.anchor.type == SelectionType.text)
+      #expect(newSelection4.focus.type == SelectionType.text)
     }
   }
 
+  @Test
   func testExtract() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
@@ -405,12 +413,12 @@ final class SelectionTests: XCTestCase {
       var selection = RangeSelection(anchor: startPoint, focus: endPoint, format: TextFormat())
       var extractedNodes = try selection.extract()
 
-      XCTAssertEqual(extractedNodes.count, 1, "should have one (empty) paragraph node")
+      #expect(extractedNodes.count == 1, "should have one (empty) paragraph node")
 
       try paragraphNode.append([textNode])
       extractedNodes = try selection.extract()
 
-      XCTAssertEqual(extractedNodes.count, 1)
+      #expect(extractedNodes.count == 1)
 
       try paragraphNode.append([textNode2, textNode3])
 
@@ -420,18 +428,19 @@ final class SelectionTests: XCTestCase {
 
       extractedNodes = try selection.extract()
 
-      XCTAssertEqual(extractedNodes.count, 2)
-      XCTAssert(extractedNodes[0].key == textNode.key)
+      #expect(extractedNodes.count == 2)
+      #expect(extractedNodes[0].key == textNode.key)
     }
   }
 
+  @Test
   func testInsertParagraph() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
 
     try editor.update {
       guard let editorState = getActiveEditorState(), let rootNode = editorState.getRootNode() else {
-        XCTFail("should have editor state")
+        Issue.record("should have editor state")
         return
       }
 
@@ -449,19 +458,19 @@ final class SelectionTests: XCTestCase {
       var startPoint = createPoint(key: textNode.key, offset: 0, type: .text)
       var endPoint = createPoint(key: textNode.key, offset: 0, type: .text)
       var selection = RangeSelection(anchor: startPoint, focus: endPoint, format: TextFormat())
-      XCTAssertEqual(paragraphNode.children.count, 2)
+      #expect(paragraphNode.children.count == 2)
 
       try selection.insertParagraph()
       let insertedParaKey: NodeKey = "\(Int(editor.keyCounter) - 1)"
 
-      XCTAssertEqual(selection.anchor.offset, 0)
-      XCTAssertEqual(selection.focus.offset, 0)
-      XCTAssertEqual(selection.anchor.type, SelectionType.text)
-      XCTAssertEqual(selection.focus.type, SelectionType.text)
-      XCTAssertEqual(paragraphNode.children.count, 2, "paragraphNode should have 2 children")
+      #expect(selection.anchor.offset == 0)
+      #expect(selection.focus.offset == 0)
+      #expect(selection.anchor.type == SelectionType.text)
+      #expect(selection.focus.type == SelectionType.text)
+      #expect(paragraphNode.children.count == 2, "paragraphNode should have 2 children")
       if let newParagraphNode = getNodeByKey(key: insertedParaKey) as? ParagraphNode {
-        XCTAssertEqual(newParagraphNode.children.count, 0, "newParagraphNode should have 0 children")
-        XCTAssertEqual(newParagraphNode.parent, "root")
+        #expect(newParagraphNode.children.count == 0, "newParagraphNode should have 0 children")
+        #expect(newParagraphNode.parent == "root")
       }
 
       // we now have an empty paragraph before the paragraph saying "hello worldagain"
@@ -475,27 +484,28 @@ final class SelectionTests: XCTestCase {
       let nextInsertedParaKey: NodeKey = "\(Int(editor.keyCounter) - 1)"
 
       guard let selection = try getSelection() as? RangeSelection else {
-        XCTFail()
+        Issue.record()
         return
       }
 
-      XCTAssertEqual(selection.anchor.offset, 0)
-      XCTAssertEqual(selection.focus.offset, 0)
-      XCTAssertEqual(selection.anchor.type, SelectionType.text)
-      XCTAssertEqual(selection.focus.type, SelectionType.text)
+      #expect(selection.anchor.offset == 0)
+      #expect(selection.focus.offset == 0)
+      #expect(selection.anchor.type == SelectionType.text)
+      #expect(selection.focus.type == SelectionType.text)
       if let newParagraphNode = getNodeByKey(key: paragraphNode.key) as? ParagraphNode {
-        XCTAssertEqual(newParagraphNode.children.count, 1, "paragraphNode should have 1 child")
-        XCTAssertEqual(newParagraphNode.children[0], textNode.key)
+        #expect(newParagraphNode.children.count == 1, "paragraphNode should have 1 child")
+        #expect(newParagraphNode.children[0] == textNode.key)
       }
 
       if let newParagraphNode = getNodeByKey(key: nextInsertedParaKey) as? ParagraphNode {
-        XCTAssertEqual(newParagraphNode.children.count, 2, "paragraphNode should have 2 children")
-        XCTAssertEqual(newParagraphNode.children[1], textNode2.key)
-        XCTAssertEqual(newParagraphNode.parent, "root")
+        #expect(newParagraphNode.children.count == 2, "paragraphNode should have 2 children")
+        #expect(newParagraphNode.children[1] == textNode2.key)
+        #expect(newParagraphNode.parent == "root")
       }
     }
   }
 
+  @Test
   func testTypeTwoWordsSeparatedByWhiteSpace() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
@@ -505,20 +515,18 @@ final class SelectionTests: XCTestCase {
       try textNode.setText("text node 1")
 
       guard let editorState = getActiveEditorState(), let rootNode = editorState.getRootNode() else {
-        XCTFail("should have editor state")
+        Issue.record("should have editor state")
         return
       }
 
-      XCTAssertNotNil(rootNode)
-      XCTAssertEqual(rootNode.children.count, 1)
+      #expect(rootNode.children.count == 1)
 
       guard let paragraphNode = rootNode.getFirstChild() as? ParagraphNode else {
-        XCTFail("failed getting paragarph node from root")
+        Issue.record("failed getting paragarph node from root")
         return
       }
 
-      XCTAssertNotNil(paragraphNode)
-      XCTAssertEqual(paragraphNode.children.count, 0)
+      #expect(paragraphNode.children.count == 0)
 
       var startPoint = createPoint(key: textNode.key, offset: 0, type: .text)
       var endPoint = createPoint(key: textNode.key, offset: 0, type: .text)
@@ -528,11 +536,11 @@ final class SelectionTests: XCTestCase {
       var nodes = try selection.getNodes()
 
       if nodes.isEmpty {
-        XCTFail("No nodes")
+        Issue.record("No nodes")
       }
 
       for node in nodes {
-        XCTAssertEqual(node.getTextPart(), "replacement text")
+        #expect(node.getTextPart() == "replacement text")
       }
 
       startPoint = createPoint(key: textNode.key, offset: 16, type: .text)
@@ -543,18 +551,19 @@ final class SelectionTests: XCTestCase {
       nodes = try selection.getNodes()
 
       if nodes.isEmpty {
-        XCTFail("No nodes")
+        Issue.record("No nodes")
       }
 
       for node in nodes {
-        XCTAssertEqual(node.getTextPart(), "replacement text Hello world")
+        #expect(node.getTextPart() == "replacement text Hello world")
       }
 
-      XCTAssertEqual(selection.anchor.offset, 16)
-      XCTAssertEqual(selection.focus.offset, 16)
+      #expect(selection.anchor.offset == 16)
+      #expect(selection.focus.offset == 16)
     }
   }
 
+  @Test
   func testTypeSentenceMoveCaretToMiddle() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
@@ -567,12 +576,12 @@ final class SelectionTests: XCTestCase {
     let ending = view.textView.endOfDocument
 
     guard let originalPoint = view.textView.position(from: beginning, offset: 10) else {
-      XCTFail("")
+      Issue.record("")
       return
     }
 
     guard let newPoint = view.textView.position(from: beginning, offset: 15) else {
-      XCTFail("")
+      Issue.record("")
       return
     }
 
@@ -583,31 +592,32 @@ final class SelectionTests: XCTestCase {
 
     try editor.update {
       guard let selection = try createSelection(editor: editor) as? RangeSelection else {
-        XCTFail()
+        Issue.record()
         return
       }
 
-      XCTAssertEqual(selection.anchor.offset, 4)
-      XCTAssertEqual(selection.focus.offset, 11)
-      XCTAssertEqual(selection.focus.key, "6")
-      XCTAssertEqual(selection.anchor.key, "2")
+      #expect(selection.anchor.offset == 4)
+      #expect(selection.focus.offset == 11)
+      #expect(selection.focus.key == "6")
+      #expect(selection.anchor.key == "2")
     }
 
     view.textView.selectedTextRange = newRange
 
     try editor.update {
       guard let selection = try createSelection(editor: editor) as? RangeSelection else {
-        XCTFail()
+        Issue.record()
         return
       }
 
-      XCTAssertEqual(selection.anchor.offset, 3)
-      XCTAssertEqual(selection.focus.offset, 3)
-      XCTAssertEqual(selection.focus.key, "3")
-      XCTAssertEqual(selection.anchor.key, "3")
+      #expect(selection.anchor.offset == 3)
+      #expect(selection.focus.offset == 3)
+      #expect(selection.focus.key == "3")
+      #expect(selection.anchor.key == "3")
     }
   }
 
+  @Test
   func testTypeTwoWordsSeparatedByWhiteSpaceAndDeleteFromEndOfWhitespace() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
@@ -616,7 +626,7 @@ final class SelectionTests: XCTestCase {
       let textNode = TextNode()
 
       guard let paragraphNode = getRoot()?.getFirstChild() as? ParagraphNode else {
-        XCTFail()
+        Issue.record()
         return
       }
 
@@ -636,18 +646,19 @@ final class SelectionTests: XCTestCase {
       let nodes = try selection.getNodes()
 
       if nodes.isEmpty {
-        XCTFail("No nodes")
+        Issue.record("No nodes")
       }
 
       for node in nodes {
-        XCTAssertEqual(node.getTextPart(), "world")
+        #expect(node.getTextPart() == "world")
       }
 
-      XCTAssertEqual(selection.anchor.offset, 0)
-      XCTAssertEqual(selection.focus.offset, 6)
+      #expect(selection.anchor.offset == 0)
+      #expect(selection.focus.offset == 6)
     }
   }
 
+  @Test
   func testReplaceParagraphBoundary() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
@@ -668,7 +679,7 @@ final class SelectionTests: XCTestCase {
       let paragraphNode3 = ParagraphNode()
 
       guard let rootNode = editor.getEditorState().getRootNode() else {
-        XCTFail("No Root node Found")
+        Issue.record("No Root node Found")
         return
       }
 
@@ -681,7 +692,7 @@ final class SelectionTests: XCTestCase {
       try selection.insertText("")
     }
 
-    XCTAssert((editor.textStorage?.string ?? "") == "\n123\n456", "Final text did not match expected state")
+    #expect((editor.textStorage?.string ?? "") == "\n123\n456", "Final text did not match expected state")
   }
 
   // @alexmattice, @amyworrall - This is to test known edge cases around selection mods in updates
@@ -721,29 +732,31 @@ final class SelectionTests: XCTestCase {
   //    XCTAssert((editor.textStorage?.string ?? "") == "\n123\n456", "Final text did not match expected state")
   //  }
 
+  @Test
   func testDeleteTextAcrossTwoNodes() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let textView = view.textView
 
     textView.insertText("Hello world")
-    XCTAssertEqual(textView.text, "Hello world", "Expected hello world")
+    #expect(textView.text == "Hello world", "Expected hello world")
     textView.insertText("\n")
-    XCTAssertEqual(textView.text, "Hello world\n", "Expected hello world")
+    #expect(textView.text == "Hello world\n", "Expected hello world")
     textView.insertText("here's para 2")
-    XCTAssertEqual(textView.text, "Hello world\nhere's para 2", "Expected hello world")
+    #expect(textView.text == "Hello world\nhere's para 2", "Expected hello world")
     textView.selectedRange = NSRange(location: 5, length: 9)
     textView.deleteBackward()
-    XCTAssertEqual(textView.text, "Hellore's para 2", "Reading via UIKit should work")
+    #expect(textView.text == "Hellore's para 2", "Reading via UIKit should work")
 
     try textView.editor.getEditorState().read {
       guard let node = getActiveEditorState()?.getRootNode()?.getFirstDescendant() as? TextNode else {
-        XCTFail()
+        Issue.record()
         return
       }
-      XCTAssertEqual(node.getTextPart(), "Hellore's para 2", "Reading via Lexical should work")
+      #expect(node.getTextPart() == "Hellore's para 2", "Reading via Lexical should work")
     }
   }
 
+  @Test
   func testFormatText() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
@@ -752,15 +765,15 @@ final class SelectionTests: XCTestCase {
       var selection = getSelectionAssumingRangeSelection()
 
       try selection.insertText("I am testing to verify format updates!!")
-      XCTAssertEqual(editor.testing_getPendingEditorState()?.nodeMap.count, 3)
+      #expect(editor.testing_getPendingEditorState()?.nodeMap.count == 3)
 
       let start = createPoint(key: "1", offset: 5, type: .text)
       let end = createPoint(key: "1", offset: 15, type: .text)
       selection = RangeSelection(anchor: start, focus: end, format: TextFormat())
-      XCTAssertEqual(selection.format.bold, false)
+      #expect(selection.format.bold == false)
 
       try selection.formatText(formatType: .bold)
-      XCTAssertEqual(selection.format.bold, true)
+      #expect(selection.format.bold == true)
     }
 
     try editor.read {
@@ -768,31 +781,32 @@ final class SelectionTests: XCTestCase {
       var textNodes = editor.getEditorState().nodeMap.values.filter { $0.type == NodeType.text && $0.parent != nil }
       textNodes = textNodes.sorted(by: { $0.key < $1.key })
 
-      XCTAssertEqual(textNodes.count, 3)
-      XCTAssertEqual(textNodes[0].getTextPart(), "I am ")
-      XCTAssertEqual(textNodes[1].getTextPart(), "testing to")
-      XCTAssertEqual(textNodes[2].getTextPart(), " verify format updates!!")
+      #expect(textNodes.count == 3)
+      #expect(textNodes[0].getTextPart() == "I am ")
+      #expect(textNodes[1].getTextPart() == "testing to")
+      #expect(textNodes[2].getTextPart() == " verify format updates!!")
 
       guard let textNode0 = textNodes[0] as? TextNode,
         let textNode1 = textNodes[1] as? TextNode,
         let textNode2 = textNodes[2] as? TextNode
       else {
-        XCTFail("Failed to extract the textNodes")
+        Issue.record("Failed to extract the textNodes")
         return
       }
 
-      XCTAssertEqual(textNode0.format.bold, false)
-      XCTAssertEqual(textNode1.format.bold, true)
-      XCTAssertEqual(textNode2.format.bold, false)
+      #expect(textNode0.format.bold == false)
+      #expect(textNode1.format.bold == true)
+      #expect(textNode2.format.bold == false)
     }
 
     try editor.update {
       try updateTextFormat(type: .italic, editor: editor)
-      XCTAssertEqual(getSelectionAssumingRangeSelection().format.italic, true)
-      XCTAssertEqual(getSelectionAssumingRangeSelection().format.bold, true)
+      #expect(getSelectionAssumingRangeSelection().format.italic == true)
+      #expect(getSelectionAssumingRangeSelection().format.bold == true)
     }
   }
 
+  @Test
   func testFormatTextAcrossMultipleParagraphs() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
@@ -801,21 +815,21 @@ final class SelectionTests: XCTestCase {
       var selection = getSelectionAssumingRangeSelection()
 
       try selection.insertText("Hello!")
-      XCTAssertEqual(editor.testing_getPendingEditorState()?.nodeMap.count, 3, "Expected pending node map to have 3 nodes")
-      XCTAssertEqual(selection.anchor.offset, 6)
-      XCTAssertEqual(selection.focus.offset, 6)
+      #expect(editor.testing_getPendingEditorState()?.nodeMap.count == 3, "Expected pending node map to have 3 nodes")
+      #expect(selection.anchor.offset == 6)
+      #expect(selection.focus.offset == 6)
 
       try selection.insertParagraph()
       try selection.insertText("This is a new test")
       let start = createPoint(key: "1", offset: 4, type: .text)
       let end = createPoint(key: "3", offset: 7, type: .text)
       selection = RangeSelection(anchor: start, focus: end, format: TextFormat())
-      XCTAssertEqual(selection.format.bold, false)
+      #expect(selection.format.bold == false)
 
       try selection.formatText(formatType: .bold)
-      XCTAssertEqual(selection.anchor.offset, 0)
-      XCTAssertEqual(selection.focus.offset, 7)
-      XCTAssertEqual(selection.format.bold, true)
+      #expect(selection.anchor.offset == 0)
+      #expect(selection.focus.offset == 7)
+      #expect(selection.format.bold == true)
     }
 
     try editor.read {
@@ -824,19 +838,20 @@ final class SelectionTests: XCTestCase {
       var textNodes = editor.getEditorState().nodeMap.values.filter { $0.type == NodeType.text && $0.parent != nil }
       textNodes = textNodes.sorted(by: { $0.key < $1.key })
 
-      XCTAssertEqual(textNodes.count, 4, "Expected 4 text nodes")
-      XCTAssertEqual(textNodes[0].getTextPart(), "Hell")
-      XCTAssertEqual(textNodes[2].getTextPart(), "o!")
-      XCTAssertEqual(textNodes[1].getTextPart(), "This is")
-      XCTAssertEqual(textNodes[3].getTextPart(), " a new test")
-      XCTAssertEqual(textNodes[0].parent, textNodes[2].parent)
-      XCTAssertEqual(textNodes[1].parent, textNodes[3].parent)
+      #expect(textNodes.count == 4, "Expected 4 text nodes")
+      #expect(textNodes[0].getTextPart() == "Hell")
+      #expect(textNodes[2].getTextPart() == "o!")
+      #expect(textNodes[1].getTextPart() == "This is")
+      #expect(textNodes[3].getTextPart() == " a new test")
+      #expect(textNodes[0].parent == textNodes[2].parent)
+      #expect(textNodes[1].parent == textNodes[3].parent)
 
       let paragraphNodes = editor.getEditorState().nodeMap.values.filter { $0.type == NodeType.paragraph }
-      XCTAssertEqual(paragraphNodes.count, 2, "Expected two paragraph nodes")
+      #expect(paragraphNodes.count == 2, "Expected two paragraph nodes")
     }
   }
 
+  @Test
   func testInsertNodes() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
@@ -845,12 +860,12 @@ final class SelectionTests: XCTestCase {
       let editorState = editor.getEditorState()
 
       guard let rootNode = editorState.getRootNode() else {
-        XCTFail("No root node present")
+        Issue.record("No root node present")
         return
       }
 
       guard let paragraphNode = rootNode.getFirstChild() as? ParagraphNode else {
-        XCTFail()
+        Issue.record()
         return
       }
 
@@ -872,10 +887,11 @@ final class SelectionTests: XCTestCase {
       selection.anchor = startPoint
       selection.focus = endPoint
 
-      XCTAssertTrue(try selection.insertNodes(nodes: [textNode2], selectStart: false))
+      #expect(try selection.insertNodes(nodes: [textNode2], selectStart: false))
     }
   }
 
+  @Test
   func testGeneratePlaintextFromSelection() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
@@ -897,15 +913,13 @@ final class SelectionTests: XCTestCase {
     try editor.update {
       let selection = getSelectionAssumingRangeSelection()
 
-      XCTAssertNotNil(try selection.getPlaintext())
-      XCTAssertNoThrow(try selection.getPlaintext())
-      XCTAssertEqual(
-        try selection.getPlaintext(),
-        "Hello!\nThis is a new test\n"
-      )
+      #expect(throws: Never.self) { try selection.getPlaintext() }
+      let plaintext = try selection.getPlaintext()
+      #expect(plaintext == "Hello!\nThis is a new test\n")
     }
   }
 
+  @Test
   func testFormatTextWithDifferentFormatsOnDifferentNodes() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
@@ -914,16 +928,16 @@ final class SelectionTests: XCTestCase {
       var selection = getSelectionAssumingRangeSelection()
 
       try selection.insertText("I am testing to verify format updates!!")
-      XCTAssertEqual(editor.testing_getPendingEditorState()?.nodeMap.count, 3)
+      #expect(editor.testing_getPendingEditorState()?.nodeMap.count == 3)
 
       let start = createPoint(key: "1", offset: 5, type: .text)
       let end = createPoint(key: "1", offset: 15, type: .text)
       selection = RangeSelection(anchor: start, focus: end, format: TextFormat())
-      XCTAssertEqual(selection.format.bold, false)
+      #expect(selection.format.bold == false)
 
       // make "testing to" to bold
       try selection.formatText(formatType: .bold)
-      XCTAssertEqual(selection.format.bold, true)
+      #expect(selection.format.bold == true)
     }
 
     // make "ing to verify" underlined
@@ -933,10 +947,10 @@ final class SelectionTests: XCTestCase {
       let start = createPoint(key: "3", offset: 4, type: .text)
       let end = createPoint(key: "4", offset: 7, type: .text)
       selection = RangeSelection(anchor: start, focus: end, format: TextFormat())
-      XCTAssertEqual(selection.format.bold, false)
+      #expect(selection.format.bold == false)
 
       try selection.formatText(formatType: .underline)
-      XCTAssertEqual(selection.format.underline, true)
+      #expect(selection.format.underline == true)
     }
 
     try editor.read {
@@ -944,39 +958,39 @@ final class SelectionTests: XCTestCase {
       var textNodes = editor.getEditorState().nodeMap.values.filter { $0.type == NodeType.text && $0.parent != nil }
       textNodes = textNodes.sorted(by: { $0.key < $1.key })
 
-      XCTAssertEqual(textNodes.count, 5)
-      XCTAssertEqual(textNodes[0].getTextPart(), "I am ")
-      XCTAssertEqual(textNodes[1].getTextPart(), "test")
-      XCTAssertEqual(textNodes[2].getTextPart(), " verify")
-      XCTAssertEqual(textNodes[3].getTextPart(), "ing to")
-      XCTAssertEqual(textNodes[4].getTextPart(), " format updates!!")
+      #expect(textNodes.count == 5)
+      #expect(textNodes[0].getTextPart() == "I am ")
+      #expect(textNodes[1].getTextPart() == "test")
+      #expect(textNodes[2].getTextPart() == " verify")
+      #expect(textNodes[3].getTextPart() == "ing to")
+      #expect(textNodes[4].getTextPart() == " format updates!!")
 
       // "I am" should not have any format
       if let textNode = textNodes[0] as? TextNode {
-        XCTAssertFalse(textNode.format.bold)
+        #expect(!textNode.format.bold)
       }
 
       // "test" should be bold
       if let textNode = textNodes[1] as? TextNode {
-        XCTAssertTrue(textNode.format.bold)
+        #expect(textNode.format.bold)
       }
 
       // " verify" should be underlined
       if let textNode = textNodes[2] as? TextNode {
-        XCTAssertTrue(textNode.format.underline)
-        XCTAssertFalse(textNode.format.bold)
+        #expect(textNode.format.underline)
+        #expect(!textNode.format.bold)
       }
 
       // "ing to" should bold and underline
       if let textNode = textNodes[3] as? TextNode {
-        XCTAssertTrue(textNode.format.bold)
-        XCTAssertTrue(textNode.format.underline)
+        #expect(textNode.format.bold)
+        #expect(textNode.format.underline)
       }
 
       //  "format updates !!" shouldn't have any format
       if let textNode = textNodes[4] as? TextNode {
-        XCTAssertFalse(textNode.format.bold)
-        XCTAssertFalse(textNode.format.underline)
+        #expect(!textNode.format.bold)
+        #expect(!textNode.format.underline)
       }
     }
 
@@ -996,43 +1010,44 @@ final class SelectionTests: XCTestCase {
       var textNodes = editor.getEditorState().nodeMap.values.filter { $0.type == NodeType.text && $0.parent != nil }
       textNodes = textNodes.sorted(by: { $0.key < $1.key })
 
-      XCTAssertEqual(textNodes.count, 4)
-      XCTAssertEqual(textNodes[0].getTextPart(), "I am ")
-      XCTAssertEqual(textNodes[1].getTextPart(), "test")
-      XCTAssertEqual(textNodes[2].getTextPart(), "ing to verify")
-      XCTAssertEqual(textNodes[3].getTextPart(), " format updates!!")
+      #expect(textNodes.count == 4)
+      #expect(textNodes[0].getTextPart() == "I am ")
+      #expect(textNodes[1].getTextPart() == "test")
+      #expect(textNodes[2].getTextPart() == "ing to verify")
+      #expect(textNodes[3].getTextPart() == " format updates!!")
 
       // "I am" should not have any format
       if let textNode = textNodes[0] as? TextNode {
-        XCTAssertFalse(textNode.format.bold)
+        #expect(!textNode.format.bold)
       }
 
       // "test" should be bold
       if let textNode = textNodes[1] as? TextNode {
-        XCTAssertTrue(textNode.format.bold)
+        #expect(textNode.format.bold)
       }
 
       // "ing to verify" should be underlined but not bold
       if let textNode = textNodes[2] as? TextNode {
-        XCTAssertTrue(textNode.format.underline)
-        XCTAssertFalse(textNode.format.bold)
+        #expect(textNode.format.underline)
+        #expect(!textNode.format.bold)
       }
 
       //  "format updates !!" shouldn't have any format
       if let textNode = textNodes[3] as? TextNode {
-        XCTAssertFalse(textNode.format.bold)
-        XCTAssertFalse(textNode.format.underline)
+        #expect(!textNode.format.bold)
+        #expect(!textNode.format.underline)
       }
     }
   }
 
+  @Test
   func testInsertNewLineAtBeginningOfHeadingNode() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
 
     try editor.update {
       guard let rootNode = editor.getEditorState().nodeMap[kRootNodeKey] as? RootNode else {
-        XCTFail("Failed to get rootNode")
+        Issue.record("Failed to get rootNode")
         return
       }
 
@@ -1055,22 +1070,23 @@ final class SelectionTests: XCTestCase {
         let parentKey = textNode.parent,
         let parent = getNodeByKey(key: parentKey) as? HeadingNode
       else {
-        XCTFail("Failed to retain the heading node")
+        Issue.record("Failed to retain the heading node")
         return
       }
 
-      XCTAssertEqual(parent.key, "1")
-      XCTAssertEqual(parent.getTag(), HeadingTagType.h1)
-      XCTAssertEqual(textNode.getTextPart(), "This is H1")
+      #expect(parent.key == "1")
+      #expect(parent.getTag() == HeadingTagType.h1)
+      #expect(textNode.getTextPart() == "This is H1")
 
       if let newParagraph = nodeMap["3"] {
-        XCTAssertTrue(newParagraph is ParagraphNode)
+        #expect(newParagraph is ParagraphNode)
       } else {
-        XCTFail("Failed to create new paragraph node")
+        Issue.record("Failed to create new paragraph node")
       }
     }
   }
 
+  @Test
   func testDeletingAtBeginningOfParagraphWithMultipleTextNodes() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
@@ -1096,28 +1112,29 @@ final class SelectionTests: XCTestCase {
     try editor.update {
       let selection = getSelectionAssumingRangeSelection()
 
-      XCTAssertEqual(selection.anchor.key, "5")
-      XCTAssertEqual(selection.focus.key, "5")
-      XCTAssertEqual(selection.anchor.type, SelectionType.text)
-      XCTAssertEqual(selection.anchor.type, SelectionType.text)
+      #expect(selection.anchor.key == "5")
+      #expect(selection.focus.key == "5")
+      #expect(selection.anchor.type == SelectionType.text)
+      #expect(selection.anchor.type == SelectionType.text)
 
       try selection.deleteCharacter(isBackwards: true)
     }
 
     try editor.read {
       guard let paragraphNode = getNodeByKey(key: "0") as? ParagraphNode else { return }
-      XCTAssertEqual(paragraphNode.children.count, 2)
+      #expect(paragraphNode.children.count == 2)
 
       guard let textNode1 = getNodeByKey(key: paragraphNode.children[0]) as? TextNode,
         let textNode2 = getNodeByKey(key: paragraphNode.children[1]) as? TextNode
       else { return }
 
-      XCTAssertEqual(textNode1.getTextPart(), "Hello world ")
-      XCTAssertEqual(textNode2.getTextPart(), "again")
-      XCTAssertTrue(textNode2.format.bold)
+      #expect(textNode1.getTextPart() == "Hello world ")
+      #expect(textNode2.getTextPart() == "again")
+      #expect(textNode2.format.bold)
     }
   }
 
+  @Test
   func testApplyNativeSelectionWithBackwardAffinity() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
@@ -1131,12 +1148,12 @@ final class SelectionTests: XCTestCase {
     try editor.update {
       try getSelectionAssumingRangeSelection().applyNativeSelection(nativeSelection)
       let newSelection = getSelectionAssumingRangeSelection()
-      XCTAssertEqual(newSelection.anchor.key, "3")
-      XCTAssertEqual(newSelection.focus.key, "2")
-      XCTAssertEqual(newSelection.anchor.offset, 8)
-      XCTAssertEqual(newSelection.focus.offset, 4)
-      XCTAssertEqual(newSelection.anchor.type, SelectionType.text)
-      XCTAssertEqual(newSelection.focus.type, SelectionType.text)
+      #expect(newSelection.anchor.key == "3")
+      #expect(newSelection.focus.key == "2")
+      #expect(newSelection.anchor.offset == 8)
+      #expect(newSelection.focus.offset == 4)
+      #expect(newSelection.anchor.type == SelectionType.text)
+      #expect(newSelection.focus.type == SelectionType.text)
     }
 
     nativeSelection = NativeSelection(range: NSRange(location: 26, length: 30), affinity: .backward)
@@ -1144,15 +1161,16 @@ final class SelectionTests: XCTestCase {
     try editor.update {
       try getSelectionAssumingRangeSelection().applyNativeSelection(nativeSelection)
       let newSelection = getSelectionAssumingRangeSelection()
-      XCTAssertEqual(newSelection.anchor.key, "6")
-      XCTAssertEqual(newSelection.focus.key, "3")
-      XCTAssertEqual(newSelection.anchor.offset, 4)
-      XCTAssertEqual(newSelection.focus.offset, 14)
-      XCTAssertEqual(newSelection.anchor.type, SelectionType.text)
-      XCTAssertEqual(newSelection.focus.type, SelectionType.text)
+      #expect(newSelection.anchor.key == "6")
+      #expect(newSelection.focus.key == "3")
+      #expect(newSelection.anchor.offset == 4)
+      #expect(newSelection.focus.offset == 14)
+      #expect(newSelection.anchor.type == SelectionType.text)
+      #expect(newSelection.focus.type == SelectionType.text)
     }
   }
 
+  @Test
   func testInsertLineBreak() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
@@ -1176,12 +1194,13 @@ final class SelectionTests: XCTestCase {
       let selection = RangeSelection(anchor: startPoint, focus: endPoint, format: TextFormat())
 
       try selection.insertText("Welcome to Lexical iOS")
-      XCTAssertEqual(view.textView.text, "Hello!")
+      #expect(view.textView.text == "Hello!")
       try selection.insertLineBreak(selectStart: true)
     }
-    XCTAssertEqual(view.textView.text, "Hello!\n\nWelcome to Lexical iOS")
+    #expect(view.textView.text == "Hello!\n\nWelcome to Lexical iOS")
   }
 
+  @Test
   func testGetTextContent() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
@@ -1193,7 +1212,7 @@ final class SelectionTests: XCTestCase {
 
     try editor.read {
       let textContent = try selection.getTextContent()
-      XCTAssertEqual(textContent, " 🇺🇸")
+      #expect(textContent == " 🇺🇸")
     }
   }
 }
