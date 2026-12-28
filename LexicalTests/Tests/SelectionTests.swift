@@ -121,22 +121,22 @@ struct SelectionTests {
       let startPoint = createPoint(key: textNode.key, offset: 0, type: .text)
       let endPoint = createPoint(key: textNode2.key, offset: 0, type: .text)
       let selection = RangeSelection(anchor: startPoint, focus: endPoint, format: TextFormat())
-      #expect(try selection.isBackward() == false)
+      #expect(!(try selection.isBackward()))
 
       let startPoint1 = createPoint(key: textNode.key, offset: 1, type: .text)
       let endPoint1 = createPoint(key: paragraphNode.key, offset: 0, type: .element)
       let selection1 = RangeSelection(anchor: startPoint1, focus: endPoint1, format: TextFormat())
-      #expect(try selection1.isBackward() == true)
+      #expect(try selection1.isBackward())
 
       let startPoint2 = createPoint(key: textNode2.key, offset: 0, type: .text)
       let endPoint2 = createPoint(key: paragraphNode.key, offset: 1, type: .element)
       let selection2 = RangeSelection(anchor: startPoint2, focus: endPoint2, format: TextFormat())
-      #expect(try selection2.isBackward() == false)
+      #expect(!(try selection2.isBackward()))
 
       let startPoint3 = createPoint(key: textNode2.key, offset: 1, type: .text)
       let endPoint3 = createPoint(key: textNode.key, offset: 1, type: .text)
       let selection3 = RangeSelection(anchor: startPoint3, focus: endPoint3, format: TextFormat())
-      #expect(try selection3.isBackward() == true)
+      #expect(try selection3.isBackward())
     }
   }
 
@@ -159,12 +159,12 @@ struct SelectionTests {
       let startPoint = createPoint(key: textNode.key, offset: 0, type: .text)
       let endPoint = createPoint(key: textNode2.key, offset: 0, type: .text)
       let selection = RangeSelection(anchor: startPoint, focus: endPoint, format: TextFormat())
-      #expect(selection.isCollapsed() == false)
+      #expect(!selection.isCollapsed())
 
       let startPoint1 = createPoint(key: textNode.key, offset: 0, type: .text)
       let endPoint1 = createPoint(key: textNode.key, offset: 0, type: .text)
       let selection1 = RangeSelection(anchor: startPoint1, focus: endPoint1, format: TextFormat())
-      #expect(selection1.isCollapsed() == true)
+      #expect(selection1.isCollapsed())
     }
   }
 
@@ -199,7 +199,7 @@ struct SelectionTests {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
 
-    #expect(view.textView.text == "")
+    #expect(view.textView.text.isEmpty)
     view.textView.selectedRange = NSRange(location: 0, length: 0)
     view.textView.insertText("1")
     #expect(view.textView.text == "1")
@@ -469,7 +469,7 @@ struct SelectionTests {
       #expect(selection.focus.type == SelectionType.text)
       #expect(paragraphNode.children.count == 2, "paragraphNode should have 2 children")
       if let newParagraphNode = getNodeByKey(key: insertedParaKey) as? ParagraphNode {
-        #expect(newParagraphNode.children.count == 0, "newParagraphNode should have 0 children")
+        #expect(newParagraphNode.children.isEmpty, "newParagraphNode should have 0 children")
         #expect(newParagraphNode.parent == "root")
       }
 
@@ -526,7 +526,7 @@ struct SelectionTests {
         return
       }
 
-      #expect(paragraphNode.children.count == 0)
+      #expect(paragraphNode.children.isEmpty)
 
       var startPoint = createPoint(key: textNode.key, offset: 0, type: .text)
       var endPoint = createPoint(key: textNode.key, offset: 0, type: .text)
@@ -770,10 +770,10 @@ struct SelectionTests {
       let start = createPoint(key: "1", offset: 5, type: .text)
       let end = createPoint(key: "1", offset: 15, type: .text)
       selection = RangeSelection(anchor: start, focus: end, format: TextFormat())
-      #expect(selection.format.bold == false)
+      #expect(!selection.format.bold)
 
       try selection.formatText(formatType: .bold)
-      #expect(selection.format.bold == true)
+      #expect(selection.format.bold)
     }
 
     try editor.read {
@@ -794,15 +794,15 @@ struct SelectionTests {
         return
       }
 
-      #expect(textNode0.format.bold == false)
-      #expect(textNode1.format.bold == true)
-      #expect(textNode2.format.bold == false)
+      #expect(!textNode0.format.bold)
+      #expect(textNode1.format.bold)
+      #expect(!textNode2.format.bold)
     }
 
     try editor.update {
       try updateTextFormat(type: .italic, editor: editor)
-      #expect(getSelectionAssumingRangeSelection().format.italic == true)
-      #expect(getSelectionAssumingRangeSelection().format.bold == true)
+      #expect(getSelectionAssumingRangeSelection().format.italic)
+      #expect(getSelectionAssumingRangeSelection().format.bold)
     }
   }
 
@@ -824,12 +824,12 @@ struct SelectionTests {
       let start = createPoint(key: "1", offset: 4, type: .text)
       let end = createPoint(key: "3", offset: 7, type: .text)
       selection = RangeSelection(anchor: start, focus: end, format: TextFormat())
-      #expect(selection.format.bold == false)
+      #expect(!selection.format.bold)
 
       try selection.formatText(formatType: .bold)
       #expect(selection.anchor.offset == 0)
       #expect(selection.focus.offset == 7)
-      #expect(selection.format.bold == true)
+      #expect(selection.format.bold)
     }
 
     try editor.read {
@@ -933,11 +933,11 @@ struct SelectionTests {
       let start = createPoint(key: "1", offset: 5, type: .text)
       let end = createPoint(key: "1", offset: 15, type: .text)
       selection = RangeSelection(anchor: start, focus: end, format: TextFormat())
-      #expect(selection.format.bold == false)
+      #expect(!selection.format.bold)
 
       // make "testing to" to bold
       try selection.formatText(formatType: .bold)
-      #expect(selection.format.bold == true)
+      #expect(selection.format.bold)
     }
 
     // make "ing to verify" underlined
@@ -947,10 +947,10 @@ struct SelectionTests {
       let start = createPoint(key: "3", offset: 4, type: .text)
       let end = createPoint(key: "4", offset: 7, type: .text)
       selection = RangeSelection(anchor: start, focus: end, format: TextFormat())
-      #expect(selection.format.bold == false)
+      #expect(!selection.format.bold)
 
       try selection.formatText(formatType: .underline)
-      #expect(selection.format.underline == true)
+      #expect(selection.format.underline)
     }
 
     try editor.read {
