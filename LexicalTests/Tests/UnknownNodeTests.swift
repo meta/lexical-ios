@@ -7,23 +7,22 @@
 
 import Foundation
 @testable import Lexical
-import XCTest
+import Testing
 
-final class UnknownNodeTests: XCTestCase {
+@MainActor
+@Suite
+struct UnknownNodeTests {
 
   var textView: TextView?
   var editor: Editor? {
     return textView?.editor
   }
 
-  override func setUp() {
+  init() {
     textView = TextView()
   }
 
-  override func tearDown() {
-    textView = nil
-  }
-
+  @Test
   func testCanEncodeAndDecodeAnyJson() throws {
     let simpleJson = """
       {"id": "test-id","type": "a-random-string", "randomValue": [1, "2", true, false, { "3": 4.5 }, null]}
@@ -33,7 +32,7 @@ final class UnknownNodeTests: XCTestCase {
     let encoder = JSONEncoder()
 
     guard let data = simpleJson.data(using: .utf8) else {
-      XCTFail("No data created")
+      Issue.record("No data created")
       return
     }
 
@@ -43,7 +42,7 @@ final class UnknownNodeTests: XCTestCase {
 
     let newNode = try decoder.decode(UnknownNode.self, from: newData)
 
-    XCTAssertEqual(node.data, newNode.data, "Same data was not decoded in node constructors")
-    XCTAssertEqual(node, newNode, "Node failed equality check from node constructors")
+    #expect(node.data == newNode.data, "Same data was not decoded in node constructors")
+    #expect(node == newNode, "Node failed equality check from node constructors")
   }
 }
