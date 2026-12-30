@@ -304,7 +304,7 @@ open class Node: Codable {
     return getNodeByKey(key: parent.children[childrenIndex])
   }
 
-  /// Returns the "previous" siblings - that is, the nodes that come between this one and the first child of it's parent, inclusive.
+  /// Returns the "previous" siblings - that is, the nodes that come between this one and the first child of its parent, inclusive.
   public func getPreviousSiblings() -> [Node] {
     guard let parent = getParent() else { return [] }
 

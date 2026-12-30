@@ -18,7 +18,7 @@ public typealias RangePayloadPair<Payload> = (range: NSRange, payload: Payload)
 /**
  Searches a Lexical subtree for nodes matching a condition, and returns the text range (plus a custom payload).
 
- If using Lexical to interoprate with any APIs that work with attribute ranges, it is often useful to be able
+ If using Lexical to interoperate with any APIs that work with attribute ranges, it is often useful to be able
  to match up Lexical nodes with ranges.
 
  This function mirrors some of the work done by the reconciler/range cache combo, but does not rely on the range

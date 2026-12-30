@@ -522,7 +522,7 @@ struct SelectionTests {
       #expect(rootNode.children.count == 1)
 
       guard let paragraphNode = rootNode.getFirstChild() as? ParagraphNode else {
-        Issue.record("failed getting paragarph node from root")
+        Issue.record("failed getting paragraph node from root")
         return
       }
 

@@ -7,7 +7,7 @@ This section covers how to use Lexical with UIKit to support editable text.
 You interact with Lexical in a few ways:
 
 * To get some text onto the screen, use one of the Lexical frontends, such as ``LexicalView``.
-* To programatically manipulate the data model, you talk to the ``Editor``. Usually the frontend you're using creates the editor, and gives you access to it.
+* To programmatically manipulate the data model, you talk to the ``Editor``. Usually the frontend you're using creates the editor, and gives you access to it.
 * If you want to work with a Lexical data model without rendering anything on screen, you can use an Editor directly in headless mode.
 
 In this article we will be using ``LexicalView`` as our frontend. `LexicalView` encapsulates a `UITextView` and supports editable text, keyboard input etc.

@@ -8,7 +8,7 @@
 import Foundation
 import UIKit
 
-// This function is analagous to the parts of onBeforeInput() where inputType == 'insertText'.
+// This function is analogous to the parts of onBeforeInput() where inputType == 'insertText'.
 // However, on iOS, we are assuming that `shouldPreventDefaultAndInsertText()` has already been checked
 // before calling onInsertTextFromUITextView().
 

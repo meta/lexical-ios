@@ -126,7 +126,7 @@ public func updateChildrenListItemValue(
  * the root/shadow root, it will replace the ListItemNode with a ListNode and the old ListItemNode.
  * Otherwise it will replace its parent with a new ListNode and re-insert the ListItemNode and any previous children.
  * If the selection's anchor node is not an empty ListItemNode, it will add a new ListNode or merge an existing ListNode,
- * unless the the node is a leaf node, in which case it will attempt to find a ListNode up the branch and replace it with
+ * unless the node is a leaf node, in which case it will attempt to find a ListNode up the branch and replace it with
  * a new ListNode, or create a new ListNode at the nearest root/shadow root.
  * @param editor - The lexical editor.
  * @param listType - The type of list, "number" | "bullet" | "check".
@@ -349,7 +349,7 @@ internal func handleOutdent(_ listItemNode: ListItemNode) throws {
     let grandparentListItem = grandparentListItem as? ListItemNode,
     let parentList = parentList as? ListNode
   {
-    // if it's the first child in it's parent list, insert it into the
+    // if it's the first child in its parent list, insert it into the
     // great grandparent list before the grandparent
     let firstChild = parentList.getFirstChild()
     let lastChild = parentList.getLastChild()
@@ -360,7 +360,7 @@ internal func handleOutdent(_ listItemNode: ListItemNode) throws {
       if parentList.isEmpty() {
         try grandparentListItem.remove()
       }
-      // if it's the last child in it's parent list, insert it into the
+      // if it's the last child in its parent list, insert it into the
       // great grandparent list after the grandparent.
     } else if let lastChild, listItemNode.isSameNode(lastChild) {
       _ = try grandparentListItem.insertAfter(nodeToInsert: listItemNode)
