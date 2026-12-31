@@ -31,7 +31,7 @@ Some plugins included in this repository do not yet have package files. (This is
 ## Using Lexical in your app
 For editable text with Lexical, instantiate a `LexicalView`. To configure it with plugins and a theme, you can create an `EditorConfig` to pass in to the `LexicalView`'s initialiser.
 
-To programatically work with the data within your `LexicalView`, you need access to the `Editor`. You can then call `editor.update {}`, and inside that closure you can use the Lexical API.
+To programmatically work with the data within your `LexicalView`, you need access to the `Editor`. You can then call `editor.update {}`, and inside that closure you can use the Lexical API.
 
 For more information, see the documentation.
 

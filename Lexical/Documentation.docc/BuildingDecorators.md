@@ -112,9 +112,9 @@ Conceptually, nested editors work like this:
 
 > tip: You cannot reuse an ``EditorConfig``, since an EditorConfig contains instantiated plugins and plugins are not clonable. 
 >
-> In the future, we would like to improve the APIs here to make this easier. In the mean time, the best thing to do is let your ``DecoratorNode`` take a property of a closure that creates brand new ``EditorConfig``s for its child editors.
+> In the future, we would like to improve the APIs here to make this easier. In the meantime, the best thing to do is let your ``DecoratorNode`` take a property of a closure that creates brand new ``EditorConfig``s for its child editors.
 
-> tip: ``LexicalReadOnlyView`` has a great way of attaching and detatching its editor, via ``LexicalReadOnlyTextKitContext``. Eventually I would like to bring the same functionality to ``LexicalView``, to facilitate using child editors with editable Lexical.
+> tip: ``LexicalReadOnlyView`` has a great way of attaching and detaching its editor, via ``LexicalReadOnlyTextKitContext``. Eventually I would like to bring the same functionality to ``LexicalView``, to facilitate using child editors with editable Lexical.
 
 ## View Lifecycle
 

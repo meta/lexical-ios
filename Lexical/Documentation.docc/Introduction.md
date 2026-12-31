@@ -4,7 +4,7 @@ Lexical for iOS is an extensible text editor framework written in Swift, backed 
 
 ## Overview
 
-Lexical iOS aims to be sympathetic counterpart to [Lexical JavaScript](https://lexical.dev/docs/intro), with similar or identical functions for manipulating the data model, but a platform-specific design for interoperating with TextKit. For example, where on Lexical JS, the data model is mapped to a DOM tree and styling elements is handled by CSS classes, on iOS, the data model is mapped to an attributed string and styling happens by means of applying attributes.
+Lexical iOS aims to be a sympathetic counterpart to [Lexical JavaScript](https://lexical.dev/docs/intro), with similar or identical functions for manipulating the data model, but a platform-specific design for interoperating with TextKit. For example, where on Lexical JS, the data model is mapped to a DOM tree and styling elements is handled by CSS classes, on iOS, the data model is mapped to an attributed string and styling happens by means of applying attributes.
 
 Lexical works by attaching itself to a TextKit stack (i.e. our set of custom subclasses of `NSLayoutManager`, `NSTextContainer` and `NSTextStorage`). From there you can work with Lexical's declarative APIs to make things happen without needing to worry about specific edge-cases around attributed string creation, text ranges, UIKit events and the like. This TextKit stack is owned by a Lexical frontend. We currently ship with two frontends, ``LexicalView`` (an editable text frontend that uses UITextView behind the scenes), and ``LexicalReadOnlyView`` (a simpler view for rendering read-only text, with support for height calculations and custom truncation).
 

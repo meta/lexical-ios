@@ -165,4 +165,4 @@ Examples: a heading node would return `false` to ``ElementNode/isInline()``, sin
 - term ``Node/getTextPart()``, ``Node/getPreamble()``, ``Node/getPostamble()``: It is unlikely that you will need to override these, as the defaults (inherited from ``ElementNode`` or ``TextNode``) are fine for the vast majority of cases.
 - term ``ElementNode/canInsertTextAfter()``, ``ElementNode/insertNewAfter(selection:)``, ``ElementNode/canBeEmpty()``, etc: There are many methods you can override to customise your node's behaviour. Take a look at ``ElementNode`` for more details.
 
-Note that in ``Node/getAttributedStringAttributes(theme:)``, you can return your own custom attribute keys as well as using UIKit-provide or Lexical-provided ones. You'll want to do this if you're doing <doc:CustomDrawing>, or if you're extending the TextKit rendering in some other way.
+Note that in ``Node/getAttributedStringAttributes(theme:)``, you can return your own custom attribute keys as well as using UIKit-provided or Lexical-provided ones. You'll want to do this if you're doing <doc:CustomDrawing>, or if you're extending the TextKit rendering in some other way.

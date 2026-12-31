@@ -774,7 +774,7 @@ public final class RangeSelection: BaseSelection {
         if isInline {
           // For inline nodes, we want to move all the siblings to the new paragraph
           // if selection is at the end, we just move the siblings. Otherwise, we also
-          // split the text node and add that and it's siblings below.
+          // split the text node and add that and its siblings below.
           siblingsToMove = currentElement.getNextSiblings()
         }
         if anchorOffset != textContentLength && (!isInline || anchorOffset != textContentLength) {

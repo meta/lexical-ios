@@ -519,7 +519,7 @@ public final class Editor: NSObject {
           guard let view = decoratorView(forKey: nodeKey, createIfNecessary: true), let node = getNodeByKey(key: nodeKey) as? DecoratorNode else {
             break
           }
-          view.isHidden = true // decorators will be hidden until they are layed out by TextKit
+          view.isHidden = true // decorators will be hidden until they are laid out by TextKit
           superview.addSubview(view)
           node.decoratorWillAppear(view: view)
           decoratorCache[nodeKey] = .cachedView(view)
@@ -529,7 +529,7 @@ public final class Editor: NSObject {
           superview.addSubview(view)
           self.log(.editor, .verbose, "no-op, already cached. Key \(nodeKey). Frame \(view.frame). Superview \(String(describing: view.superview))")
         case .unmountedCachedView(let view):
-          view.isHidden = true // decorators will be hidden until they are layed out by TextKit
+          view.isHidden = true // decorators will be hidden until they are laid out by TextKit
           superview.addSubview(view)
           if let node = getNodeByKey(key: nodeKey) as? DecoratorNode {
             node.decoratorWillAppear(view: view)
@@ -761,7 +761,7 @@ public final class Editor: NSObject {
     //
     // The two main differences are:
     //   1. While we prioritize doing child transforms first, child nodes that generate element nodes
-    //      are not processed until the the next round of transforms are performed.
+    //      are not processed until the next round of transforms are performed.
     //   2. As a result, the two loops in the web reference are collapsed and so the need for
     //      many of the utility methods are as well. Some temporaries that were necessary
     //      no longer are. Structurally, the code is different but the effect should be the same,

@@ -242,7 +242,7 @@ func createEmptyRangeSelection() -> RangeSelection {
 /// When we create a selection, we try to use the previous selection where possible, unless an actual user selection change has occurred.
 /// When we do need to create a new selection, we validate we can have text nodes for both anchor and focus nodes.
 /// If that holds true, we then return that selection as a mutable object that we use for the editor state for this update cycle.
-/// If a selection gets changed, and requires a update to native iOS selection, it gets marked as "dirty".
+/// If a selection gets changed, and requires an update to native iOS selection, it gets marked as "dirty".
 /// If the selection changes, but matches with the existing native selection, then we only need to sync it.
 /// Otherwise, we generally bail out of doing an update to selection during reconciliation unless there are dirty nodes that need reconciling.
 func createSelection(editor: Editor) throws -> BaseSelection? {

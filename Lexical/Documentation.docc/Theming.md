@@ -63,7 +63,7 @@ When Lexical is applying attributes, it makes use of the node tree. Let's consid
     - Link "world" (https://example.com)
 ```
 
-When applying attributes to the text node in that example, Lexical will apply attributes for ``RootNode``, ``ParagraphNode`` and ``TextNode`` in order. If two of these nodes attempt to apply the same attribute, latest wins. So you could set the theme for `RootNode` to have a certain font size, and then increase that font size for a heading node. All non-headings would use the size set on `RootNode`, but the specifit size set on heading would override it. 
+When applying attributes to the text node in that example, Lexical will apply attributes for ``RootNode``, ``ParagraphNode`` and ``TextNode`` in order. If two of these nodes attempt to apply the same attribute, latest wins. So you could set the theme for `RootNode` to have a certain font size, and then increase that font size for a heading node. All non-headings would use the size set on `RootNode`, but the specific size set on heading would override it. 
 
 (To be clear, this relates to node tree hierarchy within your Lexical document. This is unrelated to class hierarchy of the node classes.)
 
@@ -137,7 +137,7 @@ It is up to you as the author of the node class how you wish to provide this cus
 
 ### Decorator nodes
 
-Some nodes, especially decorator nodes, need a way to pass arbitrary styling information to the node, but that styling information does not need to be given to TextKit.]
+Some nodes, especially decorator nodes, need a way to pass arbitrary styling information to the node, but that styling information does not need to be given to TextKit.
 
 For example, our Table node has defined a `borderColor` custom attribute key. Then, in the ``DecoratorNode/createView()`` method, it fetches the theme from the active editor and retrieves this border colour value using ``Theme/getValue(_:withSubtype:)``. A custom attribute is ideal for allowing this kind of customisation on a decorator view.
 
