@@ -17,9 +17,7 @@ In this article we will be using ``LexicalView`` as our frontend. `LexicalView` 
 ```swift
 // set up your plugins
 let listPlugin = ListPlugin()
-let loggingPlugin = MetaLexicalLoggingPlugin()
 let linkPlugin = LinkPlugin()
-let autoLinkPlugin = AutoLinkPlugin()
 let imagePlugin = InlineImagePlugin()
 
 // set up your theme
@@ -33,7 +31,7 @@ theme.paragraph = [
 let lexicalView = LexicalView(
   editorConfig: EditorConfig(
     theme: theme,
-    plugins: [listPlugin, loggingPlugin, linkPlugin, autoLinkPlugin, imagePlugin]
+    plugins: [listPlugin, linkPlugin, imagePlugin]
   ), featureFlags: FeatureFlags())
 
 // add it to the view hierarchy
