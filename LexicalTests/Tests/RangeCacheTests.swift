@@ -6,10 +6,13 @@
  */
 
 @testable import Lexical
-import XCTest
+import Testing
 
-final class RangeCacheTests: XCTestCase {
+@MainActor
+@Suite
+struct RangeCacheTests {
 
+  @Test
   func testSearchRangeCacheForPoints() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
@@ -29,40 +32,41 @@ final class RangeCacheTests: XCTestCase {
         let point6 = try pointAtStringLocation(12, searchDirection: .forward, rangeCache: rangeCache),
         let point7 = try pointAtStringLocation(51, searchDirection: .forward, rangeCache: rangeCache)
       else {
-        XCTFail("Expected points")
+        Issue.record("Expected points")
         return
       }
 
-      XCTAssertEqual(point1.key, "1")
-      XCTAssertEqual(point1.type, .text)
-      XCTAssertEqual(point1.offset, 0)
+      #expect(point1.key == "1")
+      #expect(point1.type == .text)
+      #expect(point1.offset == 0)
 
-      XCTAssertEqual(point2.key, "1")
-      XCTAssertEqual(point2.type, .text)
-      XCTAssertEqual(point2.offset, 1)
+      #expect(point2.key == "1")
+      #expect(point2.type == .text)
+      #expect(point2.offset == 1)
 
-      XCTAssertEqual(point3.key, "1")
-      XCTAssertEqual(point3.type, .text)
-      XCTAssertEqual(point3.offset, 6)
+      #expect(point3.key == "1")
+      #expect(point3.type == .text)
+      #expect(point3.offset == 6)
 
-      XCTAssertEqual(point4.key, "2")
-      XCTAssertEqual(point4.type, .text)
-      XCTAssertEqual(point4.offset, 0)
+      #expect(point4.key == "2")
+      #expect(point4.type == .text)
+      #expect(point4.offset == 0)
 
-      XCTAssertEqual(point5.key, "2")
-      XCTAssertEqual(point5.type, .text)
-      XCTAssertEqual(point5.offset, 5)
+      #expect(point5.key == "2")
+      #expect(point5.type == .text)
+      #expect(point5.offset == 5)
 
-      XCTAssertEqual(point6.key, "3")
-      XCTAssertEqual(point6.type, .text)
-      XCTAssertEqual(point6.offset, 0)
+      #expect(point6.key == "3")
+      #expect(point6.type == .text)
+      #expect(point6.offset == 0)
 
-      XCTAssertEqual(point7.key, "5")
-      XCTAssertEqual(point7.type, .element)
-      XCTAssertEqual(point7.offset, 0)
+      #expect(point7.key == "5")
+      #expect(point7.type == .element)
+      #expect(point7.offset == 0)
     }
   }
 
+  @Test
   func testSearchRangeCacheForLastParagraphWithNoChildren() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
@@ -71,7 +75,7 @@ final class RangeCacheTests: XCTestCase {
       guard let rootNode = getActiveEditorState()?.nodeMap[kRootNodeKey] as? ElementNode,
         let firstParagraph = getNodeByKey(key: "0") as? ParagraphNode
       else {
-        XCTFail("Failed to get the rootNode")
+        Issue.record("Failed to get the rootNode")
         return
       }
 
@@ -93,17 +97,17 @@ final class RangeCacheTests: XCTestCase {
       // location points to yetAnotherParagraph
       guard let newPoint = try pointAtStringLocation(49, searchDirection: .forward, rangeCache: editor.rangeCache) else { return }
 
-      XCTAssertEqual(newPoint.key, yetAnotherParagraph.key)
-      XCTAssertEqual(newPoint.type, .element)
-      XCTAssertEqual(newPoint.offset, 0)
+      #expect(newPoint.key == yetAnotherParagraph.key)
+      #expect(newPoint.type == .element)
+      #expect(newPoint.offset == 0)
 
       let selection = RangeSelection(anchor: newPoint, focus: newPoint, format: TextFormat())
       try selection.insertText("Test")
 
       if let newTextNode = yetAnotherParagraph.getFirstChild() as? TextNode {
-        XCTAssertEqual(newTextNode.getTextPart(), "Test")
+        #expect(newTextNode.getTextPart() == "Test")
       } else {
-        XCTFail("Failed to add new text node to yetAnotherParagraph")
+        Issue.record("Failed to add new text node to yetAnotherParagraph")
       }
     }
   }
