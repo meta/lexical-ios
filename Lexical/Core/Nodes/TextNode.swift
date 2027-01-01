@@ -281,7 +281,7 @@ open class TextNode: Node {
     var attributeDictionary = super.getAttributedStringAttributes(theme: theme)
 
     // TODO: Remove this once codeHighlight node is implemented
-    if let parent, getNodeByKey(key: parent) as? CodeNode != nil {
+    if let parent, getNodeByKey(key: parent) is CodeNode {
       format = TextFormat()
     }
 

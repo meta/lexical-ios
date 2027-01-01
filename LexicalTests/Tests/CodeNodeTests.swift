@@ -6,25 +6,24 @@
  */
 
 @testable import Lexical
-import XCTest
+import Testing
 
-final class CodeNodeTests: XCTestCase {
+@MainActor
+@Suite
+struct CodeNodeTests {
   var view: LexicalView?
   var editor: Editor? {
     return view?.editor
   }
 
-  override func setUp() {
+  init() {
     view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
   }
 
-  override func tearDown() {
-    view = nil
-  }
-
+  @Test
   func testInsertNewAfter() throws {
     guard let editor else {
-      XCTFail("Editor unexpectedly nil")
+      Issue.record("Editor unexpectedly nil")
       return
     }
 
@@ -33,7 +32,7 @@ final class CodeNodeTests: XCTestCase {
         let editorState = getActiveEditorState(),
         let rootNode = editorState.getRootNode()
       else {
-        XCTFail("should have editor state")
+        Issue.record("should have editor state")
         return
       }
 
@@ -56,26 +55,26 @@ final class CodeNodeTests: XCTestCase {
 
     try editor.update {
       guard let editorState = getActiveEditorState() else {
-        XCTFail("should have editor state")
+        Issue.record("should have editor state")
         return
       }
 
       guard let codeNode = getNodeByKey(key: "1") as? CodeNode else {
-        XCTFail("Code node not found")
+        Issue.record("Code node not found")
         return
       }
 
       guard let selection = editorState.selection as? RangeSelection else {
-        XCTFail("Expected range selection")
+        Issue.record("Expected range selection")
         return
       }
 
       let newNode = try codeNode.insertNewAfter(selection: selection)
-      XCTAssertNotNil(newNode)
-      XCTAssertEqual(newNode?.parent, codeNode.parent)
-      XCTAssertEqual(newNode?.type, NodeType.paragraph)
-      XCTAssertNotEqual(newNode?.key, codeNode.key)
-      XCTAssertEqual(newNode, codeNode.getNextSibling())
+      #expect(newNode != nil)
+      #expect(newNode?.parent == codeNode.parent)
+      #expect(newNode?.type == NodeType.paragraph)
+      #expect(newNode?.key != codeNode.key)
+      #expect(newNode == codeNode.getNextSibling())
     }
   }
 }

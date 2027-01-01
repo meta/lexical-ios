@@ -5,30 +5,36 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import Foundation
 @testable import Lexical
-import XCTest
+import Testing
+import UIKit
 
-final class ReconcilerTests: XCTestCase {
+@MainActor
+@Suite
+struct ReconcilerTests {
 
+  @Test
   func testRangeCacheHasEmptyItemForNewRootNode() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
-    XCTAssertNotNil(editor.rangeCache[kRootNodeKey])
+    #expect(editor.rangeCache[kRootNodeKey] != nil)
   }
 
+  @Test
   func testHelloWorld() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
-    XCTAssertEqual(editor.textStorage?.string, "")
+    #expect(editor.textStorage?.string == "")
 
     try editor.update {
       guard let editorState = getActiveEditorState(), let rootNode: RootNode = try editorState.getRootNode()?.getWritable() else {
-        XCTFail()
+        Issue.record()
         return
       }
 
       guard let paragraphNode = rootNode.getFirstChild() as? ParagraphNode else {
-        XCTFail("Couldn't get paragraph node")
+        Issue.record("Couldn't get paragraph node")
         return
       }
 
@@ -41,23 +47,24 @@ final class ReconcilerTests: XCTestCase {
       try textNode2.setText("world!")
       try paragraphNode.append([textNode2])
     }
-    XCTAssertEqual(editor.textStorage?.string, "Hello world!")
+    #expect(editor.textStorage?.string == "Hello world!")
   }
 
+  @Test
   func testRemoveOldAddNew() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
-    XCTAssertEqual(editor.textStorage?.string, "")
+    #expect(editor.textStorage?.string == "")
 
     var childNodeKey: NodeKey?
     try editor.update {
       guard let editorState = getActiveEditorState(), let rootNode: RootNode = try editorState.getRootNode()?.getWritable() else {
-        XCTFail("Was not able to get editor state and root node")
+        Issue.record("Was not able to get editor state and root node")
         return
       }
 
       guard let paragraphNode = rootNode.getFirstChild() as? ParagraphNode else {
-        XCTFail("Couldn't get paragraph node")
+        Issue.record("Couldn't get paragraph node")
         return
       }
 
@@ -71,32 +78,33 @@ final class ReconcilerTests: XCTestCase {
       try paragraphNode.append([textNode2])
       childNodeKey = textNode2.getKey()
     }
-    XCTAssertEqual(editor.textStorage?.string, "Hello world!")
+    #expect(editor.textStorage?.string == "Hello world!")
 
     try editor.update {
       guard let childNodeKey, let childNode = getNodeByKey(key: childNodeKey) as? TextNode else {
-        XCTFail()
+        Issue.record()
         return
       }
       try childNode.setText("everyone!")
     }
-    XCTAssertEqual(editor.textStorage?.string, "Hello everyone!")
+    #expect(editor.textStorage?.string == "Hello everyone!")
   }
 
+  @Test
   func testDidMarkParentNodesDirty() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
-    XCTAssertEqual(editor.textStorage?.string, "")
+    #expect(editor.textStorage?.string == "")
 
     var childNode: TextNode?
     try editor.update {
       guard let editorState = getActiveEditorState(), let rootNode: RootNode = try editorState.getRootNode()?.getWritable() else {
-        XCTFail("Was not able to get editor state and root node")
+        Issue.record("Was not able to get editor state and root node")
         return
       }
 
       guard let paragraphNode = rootNode.getFirstChild() as? ParagraphNode else {
-        XCTFail("Couldn't get paragraph node")
+        Issue.record("Couldn't get paragraph node")
         return
       }
 
@@ -110,28 +118,29 @@ final class ReconcilerTests: XCTestCase {
       try paragraphNode.append([textNode2])
       childNode = textNode2
     }
-    XCTAssertEqual(editor.textStorage?.string, "Hello world!")
+    #expect(editor.textStorage?.string == "Hello world!")
 
     try editor.update {
       guard let childNode: TextNode = try childNode?.getWritable() else {
-        XCTFail("Was not able to get writable child node")
+        Issue.record("Was not able to get writable child node")
         return
       }
 
       try childNode.setText("everyone!")
 
-      XCTAssertTrue(editor.dirtyNodes["root"] != nil, "Root was not marked dirty")
-      XCTAssertTrue(editor.dirtyNodes[childNode.key] != nil, "Child was not marked dirty")
+      #expect(editor.dirtyNodes["root"] != nil, "Root was not marked dirty")
+      #expect(editor.dirtyNodes[childNode.key] != nil, "Child was not marked dirty")
     }
   }
 
+  @Test
   func testDidMarkSiblingNodesDirty() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
 
     try editor.update {
       guard let editorState = getActiveEditorState(), let rootNode: RootNode = try editorState.getRootNode()?.getWritable() else {
-        XCTFail("Was not able to get editor state and root node")
+        Issue.record("Was not able to get editor state and root node")
         return
       }
 
@@ -149,52 +158,53 @@ final class ReconcilerTests: XCTestCase {
 
       internallyMarkSiblingsAsDirty(node: textNode2)
 
-      XCTAssertTrue(editor.dirtyNodes[textNode.key] != nil)
-      XCTAssertTrue(editor.dirtyNodes[textNode3.key] != nil)
+      #expect(editor.dirtyNodes[textNode.key] != nil)
+      #expect(editor.dirtyNodes[textNode3.key] != nil)
     }
   }
 
+  @Test
   func testMultipleUpdates() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
 
     try editor.update {
       guard let editorState = getActiveEditorState(), let rootNode: RootNode = try editorState.getRootNode()?.getWritable() else {
-        XCTFail()
+        Issue.record()
         return
       }
       guard let pNode = rootNode.getFirstChild() as? ParagraphNode else {
-        XCTFail()
+        Issue.record()
         return
       }
 
       let tNode1 = TextNode(text: "A", key: nil)
       try tNode1.setBold(true)
-      XCTAssertEqual(tNode1.key, "1", "Unexpected node key")
+      #expect(tNode1.key == "1", "Unexpected node key")
       try pNode.append([tNode1])
 
       let tNode2 = TextNode(text: "B", key: nil)
       try pNode.append([tNode2])
-      XCTAssertEqual(pNode.getChildren().count, 2, "Expected two children on main para node")
+      #expect(pNode.getChildren().count == 2, "Expected two children on main para node")
     }
     try editor.update {}
-    XCTAssertEqual("AB", view.textStorage.string, "Text should be AB")
+    #expect("AB" == view.textStorage.string, "Text should be AB")
     try editor.update {
       guard let node = getNodeByKey(key: "1") as? TextNode else {
-        XCTFail("Couldn't find node")
+        Issue.record("Couldn't find node")
         return
       }
       try node.setText("C")
     }
-    XCTAssertEqual("CB", view.textStorage.string, "Should be CB")
+    #expect("CB" == view.textStorage.string, "Should be CB")
     try editor.update {}
 
     try editor.update {
       guard let editor = getActiveEditor(), let pNode: ParagraphNode = try getNodeByKey(key: "0")?.getWritable() as? ParagraphNode else {
-        XCTFail("Couldn't find nodes")
+        Issue.record("Couldn't find nodes")
         return
       }
-      XCTAssertEqual(pNode.children.count, 2, "Expected two children on retrieved para node")
+      #expect(pNode.children.count == 2, "Expected two children on retrieved para node")
 
       // temp way to remove selection
       editor.getEditorState().selection = nil
@@ -205,54 +215,56 @@ final class ReconcilerTests: XCTestCase {
 
       try pNode.getFirstChild()?.remove()
     }
-    XCTAssertEqual("B", view.textStorage.string, "Should have deleted 'A'")
+    #expect("B" == view.textStorage.string, "Should have deleted 'A'")
 
     // TODO: @alexmattice - Address rangeCache growth in follow-on diff
     // XCTAssertNil(editor.rangeCache["2"], "Should not have a node 2 any more!")
   }
+  @Test
   func testErrorRecovery() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
 
     try editor.update {
       guard let editorState = getActiveEditorState(), let rootNode: RootNode = try editorState.getRootNode()?.getWritable() else {
-        XCTFail()
+        Issue.record()
         return
       }
       let pNode = ParagraphNode()
       try rootNode.append([pNode])
 
       let tNode1 = TextNode(text: "A", key: nil)
-      XCTAssertEqual(tNode1.key, "2", "Unexpected node key")
+      #expect(tNode1.key == "2", "Unexpected node key")
       try pNode.append([tNode1])
 
       let tNode2 = TextNode(text: "B", key: nil)
       try pNode.append([tNode2])
-      XCTAssertEqual(pNode.children.count, 2, "Expected two children on newly created para node")
+      #expect(pNode.children.count == 2, "Expected two children on newly created para node")
     }
     try editor.update {}
 
     do {
       try editor.update {
         guard let node = getNodeByKey(key: "2") as? TextNode else {
-          XCTFail("Couldn't find node")
+          Issue.record("Couldn't find node")
           return
         }
         try node.setText("C")
         throw LexicalError.internal("example-error")
       }
     } catch {
-      XCTAssertEqual("AB", view.textStorage.string, "Text should be AB")
+      #expect("AB" == view.textStorage.string, "Text should be AB")
     }
   }
 
+  @Test
   func testParagraphStyleNormalisationWhenInserting() throws {
     let view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
     let editor = view.editor
 
     try editor.update {
       guard let root = getRoot(), let firstPara = root.getFirstChild() as? ParagraphNode else {
-        XCTFail()
+        Issue.record()
         return
       }
       let textNode = TextNode()
@@ -272,7 +284,7 @@ final class ReconcilerTests: XCTestCase {
       try root.append([codeNode, paragraph3])
     }
 
-    XCTAssertEqual(view.textView.text, "Hello\nworld\nagain")
+    #expect(view.textView.text == "Hello\nworld\nagain")
 
     // get paragraph style at start of the last paragraph
     let paraStyle = view.textView.textStorage.attribute(.paragraphStyle, at: 12, effectiveRange: nil) as? NSParagraphStyle
@@ -284,6 +296,6 @@ final class ReconcilerTests: XCTestCase {
     // get paragraph style at start of the last paragraph again
     let paraStyle2 = view.textView.textStorage.attribute(.paragraphStyle, at: 13, effectiveRange: nil) as? NSParagraphStyle
 
-    XCTAssertEqual(paraStyle, paraStyle2, "Expected two equal paragraph styles when editing previous Code node")
+    #expect(paraStyle == paraStyle2, "Expected two equal paragraph styles when editing previous Code node")
   }
 }

@@ -5,75 +5,78 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import Foundation
 @testable import Lexical
-import XCTest
+import Testing
 
-final class ElementNodeTests: XCTestCase {
+@MainActor
+@Suite
+struct ElementNodeTests {
   var view: LexicalView?
   var editor: Editor {
     guard let editor = view?.editor else {
-      XCTFail("Editor unexpectedly nil")
+      Issue.record("Editor unexpectedly nil")
       fatalError()
     }
     return editor
   }
 
-  override func setUp() {
+  init() {
     view = LexicalView(editorConfig: EditorConfig(theme: Theme(), plugins: []), featureFlags: FeatureFlags())
   }
 
-  override func tearDown() {
-    view = nil
-  }
-
+  @Test
   func testIsElementNode() throws {
     try editor.update {
       let node = ElementNode()
       let textNode = TextNode()
       try textNode.setText("hello")
 
-      XCTAssert(isElementNode(node: node))
-      XCTAssert(!isElementNode(node: textNode))
+      #expect(isElementNode(node: node))
+      #expect(!isElementNode(node: textNode))
     }
   }
 
+  @Test
   func testElementNodeProperties() throws {
     try editor.update {
       let node = ElementNode()
       let extraNode = ElementNode()
 
-      XCTAssertTrue(node.canExtractContents())
-      XCTAssertTrue(node.canReplaceWith(replacement: extraNode))
-      XCTAssertTrue(node.canInsertAfter(node: extraNode))
-      XCTAssertTrue(node.canBeEmpty())
-      XCTAssertTrue(node.canInsertTextBefore())
-      XCTAssertTrue(node.canInsertTextAfter())
-      XCTAssertTrue(node.canSelectionRemove())
+      #expect(node.canExtractContents())
+      #expect(node.canReplaceWith(replacement: extraNode))
+      #expect(node.canInsertAfter(node: extraNode))
+      #expect(node.canBeEmpty())
+      #expect(node.canInsertTextBefore())
+      #expect(node.canInsertTextAfter())
+      #expect(node.canSelectionRemove())
 
-      XCTAssertFalse(node.canInsertTab())
-      XCTAssertFalse(node.excludeFromCopy())
-      XCTAssertFalse(node.isInline())
-      XCTAssertFalse(node.canMergeWith(node: extraNode))
+      #expect(!node.canInsertTab())
+      #expect(!node.excludeFromCopy())
+      #expect(!node.isInline())
+      #expect(!node.canMergeWith(node: extraNode))
     }
   }
 
+  @Test
   func testSelectWithNilSelection() throws {
     try editor.update {
       createExampleNodeTree()
 
       if let elementNode = getNodeByKey(key: "0") as? ElementNode {
         let selection = try elementNode.select(anchorOffset: nil, focusOffset: nil)
-        XCTAssertEqual(selection.anchor.key, "0")
-        XCTAssertEqual(selection.focus.key, "0")
-        XCTAssertEqual(selection.anchor.offset, 2)
-        XCTAssertEqual(selection.focus.offset, 2)
-        XCTAssertEqual(selection.anchor.type, SelectionType.element)
-        XCTAssertEqual(selection.focus.type, SelectionType.element)
-        XCTAssertTrue(selection.dirty)
+        #expect(selection.anchor.key == "0")
+        #expect(selection.focus.key == "0")
+        #expect(selection.anchor.offset == 2)
+        #expect(selection.focus.offset == 2)
+        #expect(selection.anchor.type == SelectionType.element)
+        #expect(selection.focus.type == SelectionType.element)
+        #expect(selection.dirty)
       }
     }
   }
 
+  @Test
   func testSelectWithSelection() throws {
     try editor.update {
       createExampleNodeTree()
@@ -81,17 +84,18 @@ final class ElementNodeTests: XCTestCase {
       view?.textView.selectedRange = NSRange(location: 2, length: 4)
       if let elementNode = getNodeByKey(key: "4") as? ElementNode {
         let selection = try elementNode.select(anchorOffset: 20, focusOffset: 10)
-        XCTAssertEqual(selection.anchor.key, "4")
-        XCTAssertEqual(selection.focus.key, "4")
-        XCTAssertEqual(selection.anchor.offset, 20)
-        XCTAssertEqual(selection.focus.offset, 10)
-        XCTAssertEqual(selection.anchor.type, SelectionType.element)
-        XCTAssertEqual(selection.focus.type, SelectionType.element)
-        XCTAssertTrue(selection.dirty)
+        #expect(selection.anchor.key == "4")
+        #expect(selection.focus.key == "4")
+        #expect(selection.anchor.offset == 20)
+        #expect(selection.focus.offset == 10)
+        #expect(selection.anchor.type == SelectionType.element)
+        #expect(selection.focus.type == SelectionType.element)
+        #expect(selection.dirty)
       }
     }
   }
 
+  @Test
   func testSelectStart() throws {
     try editor.update {
 
@@ -106,13 +110,13 @@ final class ElementNodeTests: XCTestCase {
       try paragraphNode.append([textNode2])
 
       guard let rootNode = getActiveEditorState()?.getRootNode() else {
-        XCTFail("No root node")
+        Issue.record("No root node")
         return
       }
       try rootNode.append([paragraphNode])
 
       let selection = try paragraphNode.selectStart()
-      XCTAssert(selection.anchor.offset == 0)
+      #expect(selection.anchor.offset == 0)
     }
   }
 }
